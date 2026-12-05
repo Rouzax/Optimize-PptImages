@@ -17,7 +17,10 @@
             $ext = [System.IO.Path]::GetExtension($script:InputFile)
             $script:OutputFile = Join-Path $dir "$base.optimized$ext"
         } else {
-            $script:OutputFile = $OutputPath
+            # A full path, so a bare file name still has a parent directory for the
+            # default report path, and .NET file APIs (which resolve against the
+            # process directory, not the PowerShell location) write where the user expects.
+            $script:OutputFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
         }
 
         if (-not $CsvReportPath) {
@@ -25,7 +28,7 @@
             $base = [System.IO.Path]::GetFileNameWithoutExtension($script:OutputFile)
             $script:CsvReport = Join-Path $dir "$base.opt-report.csv"
         } else {
-            $script:CsvReport = $CsvReportPath
+            $script:CsvReport = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CsvReportPath)
         }
 
         if (Test-VerboseMode) {
