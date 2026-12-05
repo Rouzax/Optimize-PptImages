@@ -31,16 +31,18 @@ jobs:
       # ImageMagick 7 ('magick') is required by the image tests. apt ships ImageMagick 6
       # (no 'magick' command), so install the official IM7 portable binary via AppImage
       # extraction (no FUSE needed on the runner).
-      # Pinned by SHA-256: the upstream URL serves "latest", so verify the download matches
-      # the expected build before executing it. When ImageMagick releases a new version this
-      # check fails loudly; bump MAGICK_SHA256 deliberately after re-verifying. (ImageMagick 7.1.2-25)
+      # A versioned release asset from ImageMagick's GitHub releases, pinned by SHA-256 so
+      # the download is verified before it runs. imagemagick.org no longer serves an
+      # unversioned "latest" binary. To upgrade, change MAGICK_VERSION and MAGICK_SHA256
+      # together (the release API lists each asset's digest).
       - name: Install ImageMagick (Linux)
         if: runner.os == 'Linux'
         env:
-          MAGICK_SHA256: af7b861b68adc5957f4b9bb2206c29a0a1d7a89646addb9289e3740e22f9729f
+          MAGICK_VERSION: 7.1.2-36
+          MAGICK_SHA256: 68cca0053a8f82206e72400014f32f4b654e9807f45928a2325a1d14d695fb3a
         run: |
           cd /tmp
-          wget -q https://imagemagick.org/archive/binaries/magick -O magick
+          wget -q "https://github.com/ImageMagick/ImageMagick/releases/download/${MAGICK_VERSION}/ImageMagick-${MAGICK_VERSION}-x86_64.AppImage" -O magick
           echo "$MAGICK_SHA256  magick" | sha256sum -c -
           chmod +x magick
           ./magick --appimage-extract > /dev/null
